@@ -17,6 +17,11 @@ highly customizable, with a detailed panel behind every widget.
   <img src="docs/screenshots/gpu.png" alt="Graphics card panel" height="460">
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/widgets.png" alt="All the widgets that can be added" height="520">
+  <img src="docs/screenshots/settings.png" alt="Bar settings" height="520">
+</p>
+
 ## Features
 
 - **Island bar** on the left, center and right. Widgets and pinned apps are moved by plain drag and
