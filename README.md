@@ -11,6 +11,12 @@ highly customizable, with a detailed panel behind every widget.
   <img src="docs/screenshots/desktops.png" alt="Virtual desktop grid" height="420">
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/cpu.png" alt="Processor panel" height="460">
+  <img src="docs/screenshots/memory.png" alt="Memory panel" height="460">
+  <img src="docs/screenshots/gpu.png" alt="Graphics card panel" height="460">
+</p>
+
 ## Features
 
 - **Island bar** on the left, center and right. Widgets and pinned apps are moved by plain drag and

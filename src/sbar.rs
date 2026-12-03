@@ -625,13 +625,15 @@ pub fn last_place() -> Option<(RECT, i32)> {
     *LAST_PLACE.lock().unwrap()
 }
 
-unsafe fn place(bi: usize) {
-    let mut p = POINT::default();
-    let _ = GetCursorPos(&mut p);
+/// Anchors panels at the clicked point of island `hwnd` (`lp` in client coordinates).
+unsafe fn place(bi: usize, hwnd: HWND, lp: LPARAM) {
+    let mut wr = RECT::default();
+    let _ = GetWindowRect(hwnd, &mut wr);
+    let x = wr.left + (lp.0 & 0xFFFF) as i16 as i32;
     let rc = BARS.lock().unwrap().get(bi).map(|b| b.rc);
     if let Some(rc) = rc {
-        *pop::PLACE.lock().unwrap() = Some((rc, p.x));
-        *LAST_PLACE.lock().unwrap() = Some((rc, p.x));
+        *pop::PLACE.lock().unwrap() = Some((rc, x));
+        *LAST_PLACE.lock().unwrap() = Some((rc, x));
     }
 }
 
@@ -766,7 +768,7 @@ unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) ->
                 return LRESULT(0);
             }
             if let Some((bi, z)) = index_of(hwnd) {
-                place(bi);
+                place(bi, hwnd, lp);
                 match hit_at(bi, z, lp) {
                     Some(Hit::Task(i)) => click_task(bi, i),
                     Some(Hit::Act(a)) => act_click(a),
@@ -778,7 +780,7 @@ unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) ->
         WM_RBUTTONUP => {
             if let Some((bi, z)) = index_of(hwnd) {
                 *DRAG.lock().unwrap() = None;
-                place(bi);
+                place(bi, hwnd, lp);
                 TARGET.store(z, Relaxed);
                 match hit_at(bi, z, lp) {
                     Some(Hit::Task(i)) => {

@@ -230,7 +230,7 @@ pub fn draw_gpu(c: &mut Canvas, w: f32, h: f32, hover: Option<PAct>, rects: &mut
     let (tv, tc) = m.gpu_temp.map(|t| (format!("{:.0} °C", t), temp_color(t))).unwrap_or_else(na);
     let cells = [
         ("Temperature", tv, String::new(), tc),
-        ("Fan", m.gpu_fan.map(|f| format!("{}", f)).unwrap_or("—".into()), if m.gpu_fan.is_some() { "tr/min".into() } else { String::new() }, text()),
+        ("Fan", m.gpu_fan.map(|f| format!("{}", f)).unwrap_or("—".into()), if m.gpu_fan.is_some() { "RPM".into() } else { String::new() }, text()),
         ("Power", m.gpu_power.map(|p| format!("{:.0} %", p)).unwrap_or("—".into()), if m.gpu_power.is_some() { "of max".into() } else { String::new() }, text()),
         ("GPU clock", m.gpu_mhz.map(ghz).unwrap_or("—".into()), m.gpu_mhz_max.map(|x| format!("max {}", ghz(x))).unwrap_or_default(), text()),
         ("Memory clock", m.vram_mhz.map(ghz).unwrap_or("—".into()), String::new(), text()),
