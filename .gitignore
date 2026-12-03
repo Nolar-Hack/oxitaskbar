@@ -1,0 +1,7 @@
+target/
+*.bak*
+*.png
+bar.json
+prof.txt
+hotkeys.txt
+notes.txt
