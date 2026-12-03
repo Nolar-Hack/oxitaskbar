@@ -1248,8 +1248,14 @@ unsafe fn tick_keep() {
 /// Full-screen detection: called every 100 ms and on every active window change.
 /// Hides at once; only shows again after 3 stable reads (300 ms) to avoid flicker.
 unsafe fn fs_check() {
+    sbar::fs_check();
+    // Windows' own report misses some browser videos in full screen, so the window itself is
+    // checked too. QUNS_BUSY (2) is only trusted when no full-screen window was found on another
+    // screen: it is also set by a video in full screen on a secondary screen.
     let st = SHQueryUserNotificationState().map(|s| s.0).unwrap_or(5);
-    let full = st == 2 || st == 3 || st == 4;
+    let here = MonitorFromWindow(hbar(), MONITOR_DEFAULTTOPRIMARY).0 as isize;
+    let fw = fullscreen_fg();
+    let full = st == 3 || st == 4 || fw.map(|(m, _)| m == here).unwrap_or(st == 2);
     if full {
         FS_OFF.store(0, Relaxed);
         if !HIDDEN.load(Relaxed) {
@@ -1261,6 +1267,36 @@ unsafe fn fs_check() {
             set_hidden(false);
         }
     }
+}
+
+/// The active window if it is in full screen (no title bar, covering its whole screen): returns
+/// its screen and its rectangle. Being maximized is not checked: Edge and Chrome keep the
+/// maximized flag on a video in full screen, while a plain maximized window has a title bar and
+/// stops at the work area.
+pub(crate) unsafe fn fullscreen_fg() -> Option<(isize, RECT)> {
+    let fg = GetForegroundWindow();
+    if fg.0.is_null() || is_ours(fg) {
+        return None;
+    }
+    if GetWindowLongW(fg, GWL_STYLE) as u32 & WS_CAPTION.0 == WS_CAPTION.0 {
+        return None;
+    }
+    let mut buf = [0u16; 64];
+    let n = GetClassNameW(fg, &mut buf).max(0) as usize;
+    let cls = String::from_utf16_lossy(&buf[..n]);
+    // desktop, taskbars and Task view cover the screen without being full-screen apps
+    if matches!(cls.as_str(), "Progman" | "WorkerW" | "Shell_TrayWnd" | "Shell_SecondaryTrayWnd" | "XamlExplorerHostIslandWindow") {
+        return None;
+    }
+    let mut r = RECT::default();
+    GetWindowRect(fg, &mut r).ok()?;
+    let mon = MonitorFromWindow(fg, MONITOR_DEFAULTTONEAREST);
+    let mut mi = MONITORINFO { cbSize: std::mem::size_of::<MONITORINFO>() as u32, ..Default::default() };
+    if !GetMonitorInfoW(mon, &mut mi).as_bool() {
+        return None;
+    }
+    let m = mi.rcMonitor;
+    (r.left <= m.left && r.top <= m.top && r.right >= m.right && r.bottom >= m.bottom).then_some((mon.0 as isize, r))
 }
 
 unsafe extern "system" fn on_foreground(_h: HWINEVENTHOOK, e: u32, w: HWND, obj: i32, _c: i32, _t: u32, _ms: u32) {
@@ -1312,7 +1348,6 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
                     if sbar::moved() && refresh_tasks() {
                         redraw();
                     }
-                    sbar::fs_check();
                 }
                 T_UNHOVER => extra::unhover_fire(),
                 T_ANIM => {

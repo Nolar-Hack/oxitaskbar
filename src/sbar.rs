@@ -218,12 +218,10 @@ pub unsafe fn moved() -> bool {
 
 /// Full screen on a secondary screen (video, game): its bar hides.
 pub unsafe fn fs_check() {
-    let fg = GetForegroundWindow();
-    let mut frc = RECT::default();
-    // full screen = no title bar and not maximized (a maximized window is not full screen)
-    let style = GetWindowLongW(fg, GWL_STYLE) as u32;
-    let candidate = !fg.0.is_null() && !is_ours(fg) && !IsZoomed(fg).as_bool() && style & WS_CAPTION.0 != WS_CAPTION.0;
-    let full_mon = if candidate && GetWindowRect(fg, &mut frc).is_ok() { Some((mon_of(fg.0 as isize), frc)) } else { None };
+    if !active() {
+        return;
+    }
+    let full_mon = fullscreen_fg();
     let n = BARS.lock().unwrap().len();
     for bi in 0..n {
         let ch = {
