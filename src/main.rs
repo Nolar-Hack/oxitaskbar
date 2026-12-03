@@ -676,7 +676,7 @@ fn draw_weather(c: &mut Canvas, w: f32, h: f32, wx: Option<&Weather>, city: &str
     let aqi = x.aqi.map(|a| format!("{}", rd(a)));
     let ca = c.measure(&tmin, 11.5, true).max(10.0 + c.measure(&rain, 11.5, true));
     let cb = c.measure(&tmax, 11.5, true).max(aqi.as_ref().map(|a| 9.0 + c.measure(a, 11.5, true)).unwrap_or(0.0));
-    let want = col2 + ca + 10.0 + cb + 10.0;
+    let want = col2 + ca + 10.0 + cb + 14.0; // the bold degree sign renders a little wider than measured
     if (want - w).abs() > 0.5 {
         W_WEATHER.store(want.to_bits(), Relaxed);
         DIRTY.store(true, Relaxed);
@@ -1566,6 +1566,8 @@ fn main() {
                     c.right = v.iter().skip_while(|x| *x != "|").skip(1).cloned().collect();
                     c.center = Vec::new();
                 }
+                rebuild_pins();
+                refresh_tasks();
                 let sw = 2560.0;
                 let (pm, _, _) = bar::draw_bar(sw);
                 // wallpaper-like background to judge the transparency

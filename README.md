@@ -3,6 +3,14 @@
 A replacement taskbar for Windows 11, written in Rust. It is fast and
 highly customizable, with a detailed panel behind every widget.
 
+![The bar](docs/screenshots/bar.png)
+
+<p align="center">
+  <img src="docs/screenshots/weather.png" alt="Weather panel" height="420">
+  <img src="docs/screenshots/calendar.png" alt="Calendar panel" height="420">
+  <img src="docs/screenshots/desktops.png" alt="Virtual desktop grid" height="420">
+</p>
+
 ## Features
 
 - **Island bar** on the left, center and right. Widgets and pinned apps are moved by plain drag and
