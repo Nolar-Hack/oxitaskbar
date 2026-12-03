@@ -1,6 +1,6 @@
 # OxiTaskBar
 
-A replacement taskbar for Windows 11, written in Rust (hence the name: rust is an oxide). It is fast and
+A replacement taskbar for Windows 11, written in Rust. It is fast and
 highly customizable, with a detailed panel behind every widget.
 
 ## Features
