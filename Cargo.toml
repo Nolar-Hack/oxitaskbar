@@ -1,6 +1,6 @@
 [package]
 name = "oxitaskbar"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 description = "Island-style replacement taskbar for Windows 11, highly customizable"
 license = "GPL-3.0-or-later"
